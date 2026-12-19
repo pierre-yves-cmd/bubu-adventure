@@ -1,5 +1,9 @@
 # Versions
 
+## 2.2.0 — Danse de victoire
+
+Bubu et Dudu dansent après chaque tableau. Le morceau joue deux fois après le dernier tableau.
+
 ## 2.1.1 — Commandes
 
 Les directions maintenues restent actives après un échec ou une relance avec R. Le saut exige toujours un nouvel appui.

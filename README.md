@@ -43,3 +43,9 @@ Les sauvegardes V1 restent intactes et séparées. La [première version](https:
 ## Tests
 
 Le solveur de tests explore plusieurs durées de saut et des stratégies de franchissement depuis une copie de la simulation. Il rejoue ensuite le parcours complet depuis le départ, sans modifier la physique. Les tests vérifient également qu’attendre au départ est sûr et que foncer à travers le tableau est fatal. Les durées simulées excluent les essais manqués et les menus.
+
+## Danse de victoire
+
+![Bubu et Dudu dansent](docs/dance.png)
+
+Après chaque tableau, Bubu et Dudu dansent sur l’extrait fourni Bubu_Dudi_Dam_Dam_10s.mp3 (environ 8 secondes). Le fichier assets/victory.mp3 est aussi inclus dans le HTML autonome. Le réglage Musique coupe la chanson. Pour passer la danse, utilisez le bouton Passer, Espace, Entrée ou Échap.

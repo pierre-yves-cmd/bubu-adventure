@@ -54,7 +54,7 @@ function bear(x, y, z, t, s = {}, brown = false) {
     cheek = brown ? "#ffbf81" : "#ffb5b4";
   const climbing = s.climb != null,
     air = !!s.w || s.bounce > 0,
-    step = climbing || s.v ? Math.sin(t * 0.34) : 0;
+    step = s.step ?? (climbing || s.v ? Math.sin(t * 0.34) : 0);
   g.save();
   g.translate(x, y);
   g.scale(z * (s.dir || 1), z * (s.duck ? 0.48 : 1));
@@ -118,6 +118,17 @@ function bear(x, y, z, t, s = {}, brown = false) {
   }
   g.restore();
   for (let d of [-1, 1]) {
+    if (s.dance) {
+      const lift =
+        s.move === 3 ? 1 : s.move === 1 ? Math.abs(step) : (1 + d * step) / 2;
+      const clap = s.move === 2 ? Math.abs(step) : 0;
+      paw(
+        d * (14 - 10 * clap),
+        -12 - 10 * lift + 3 * clap,
+        d * (1.9 * lift - 0.8 - clap),
+      );
+      continue;
+    }
     const raised = air || (s.wave && d === 1);
     paw(
       d * (raised ? 14 : 12),
@@ -329,4 +340,84 @@ export function draw(s, t, home) {
       20,
     );
   bear(s.x, s.y - (s.bounce || 0), 1, t, s);
+}
+
+const love = new Path2D("M0 19 C-39 -6 -12 -27 0 -10 C12 -27 39 -6 0 19");
+export function dance(seconds, n, title, points, still) {
+  const time = still ? 1 : seconds;
+  // First accents near 0.27, 0.75, 1.23 seconds.
+  const beat = ((time % 8.046) - 0.27) / 0.48;
+  const swing = Math.cos(Math.PI * beat),
+    bounce = Math.sin(Math.PI * beat) ** 2;
+  const move = Math.floor((beat + 0.6) / 4) % 4;
+  const w = Math.floor(n / 6);
+  sky(w, time * 60, false);
+  rect(0, 0, 960, 540, "#190d4199");
+  for (const side of [-1, 1]) {
+    const x = 480 + side * 310;
+    poly(
+      "#fff4d519",
+      x - 40,
+      0,
+      x + 40,
+      0,
+      690 + side * 110,
+      435,
+      270 + side * 110,
+      435,
+    );
+  }
+  for (let i = 0; i < 80; i++) {
+    g.save();
+    g.translate(
+      (i * 313 + time * 24) % 960,
+      (i * 73 + time * (60 + (i % 7) * 13)) % 555,
+    );
+    g.rotate(i + time * 3);
+    rect(-3, -6, 6, 12, [gold, mint, "#ff83a0", white][i % 4], 2);
+    g.restore();
+  }
+  ledge(112, 848, 442, w);
+  label(title, 480, 88, 44, white);
+  label("★  +" + points, 480, 135, 32, gold);
+  for (const side of [-1, 1]) {
+    let x =
+      480 +
+      side * (move === 2 ? 133 : 158) +
+      swing * (move === 1 ? side : 1) * 27;
+    dot(x, 440, 70 - 12 * bounce, 10, "#21173388");
+    g.save();
+    g.translate(x, 440 - bounce * (move === 3 ? 46 : 17));
+    g.rotate(swing * 0.11 * (move === 2 ? side : 1));
+    bear(
+      0,
+      0,
+      5,
+      time * 60,
+      {
+        dance: true,
+        step: swing,
+        move,
+        dir: -side,
+        bounce: move === 3 ? bounce : 0,
+      },
+      side === 1,
+    );
+    g.restore();
+  }
+  g.save();
+  g.translate(480, 225 - 20 * bounce);
+  g.scale(1 + bounce * 0.38, 1 + bounce * 0.38);
+  g.fillStyle = "#ff6086";
+  g.fill(love);
+  g.restore();
+  rect(225, 499, 510, 7, ink, 4);
+  rect(
+    225,
+    499,
+    510 * Math.min(1, seconds / (n === 17 ? 16.092 : 8.046)),
+    7,
+    gold,
+    4,
+  );
 }

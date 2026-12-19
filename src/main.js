@@ -1,6 +1,13 @@
 import { room, tick, score } from "./game.js";
-import { draw } from "./art.js";
-import { unlock, tone, music } from "./sound.js";
+import { draw, dance } from "./art.js";
+import {
+  unlock,
+  tone,
+  music,
+  beginDance,
+  danceClock,
+  stopDance,
+} from "./sound.js";
 const $ = (q) => document.querySelector(q),
   panel = $("section"),
   hud = $("#hud"),
@@ -233,6 +240,14 @@ function win() {
     save.best[s.n] = Math.max(pts, save.best[s.n]);
     store();
   }
+  screen("dance", "");
+  hud.innerHTML = "<i></i>" + btn("skip", tr("Passer", "Skip") + " »");
+  beginDance(save.music, s.n === 17 ? 2 : 1);
+}
+function endDance() {
+  if (state !== "dance") return;
+  stopDance();
+  const pts = score(s, deaths);
   if (s.n === 17) return finish();
   screen(
     "win",
@@ -260,6 +275,7 @@ function win() {
 document.onclick = (e) => {
   let a = e.target.dataset.a;
   if (a == null) return;
+  if (a === "skip") return endDance();
   unlock();
   if (a in save && typeof save[a] === "boolean") {
     save[a] = !save[a];
@@ -309,6 +325,11 @@ const map = {
   Space: "hold",
 };
 onkeydown = (e) => {
+  if (state === "dance" && ["Escape", "Space", "Enter"].includes(e.code)) {
+    e.preventDefault();
+    if (!e.repeat) endDance();
+    return;
+  }
   const action = map[e.code];
   if (action && (state === "play" || state === "dead")) {
     e.preventDefault();
@@ -392,11 +413,23 @@ function animate(now) {
   }
   if (state === "celebrate" && !save.still)
     s.bounce = Math.sin((delay * Math.PI) / 30) * 40;
-  draw(
-    s,
-    save.still ? 12 : frame,
-    !["play", "pause", "dead", "win", "end", "celebrate"].includes(state),
-  );
+  if (state === "dance") {
+    const elapsed = danceClock();
+    if (elapsed === null) endDance();
+    else
+      dance(
+        elapsed,
+        s.n,
+        s.n === 17 ? tr("Victoire !", "Victory!") : tr("Bravo !", "Well done!"),
+        score(s, deaths),
+        save.still,
+      );
+  } else
+    draw(
+      s,
+      save.still ? 12 : frame,
+      !["play", "pause", "dead", "win", "end", "celebrate"].includes(state),
+    );
   requestAnimationFrame(animate);
 }
 home();
