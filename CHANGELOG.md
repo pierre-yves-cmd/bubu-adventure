@@ -1,5 +1,11 @@
 # Versions
 
+## 2.0.0 — Enfer
+
+- 18 parcours retravaillés avec huit types de pièges cachés, des retours piégés et une nouvelle épreuve finale dans la Citadelle.
+- Mémoire des morts en Aventure et compteur d’échecs par tableau.
+- Progression et classement indépendants de la V1.
+
 ## 0.1.0
 
 - Première campagne de 18 salles et mode Arcade à trois vies.

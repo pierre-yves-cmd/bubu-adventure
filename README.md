@@ -1,10 +1,10 @@
-# BUBU Adventure
+# BUBU Adventure V2 — Enfer
 
 [Télécharger le jeu en un fichier HTML](https://github.com/pierre-yves-cmd/bubu-adventure/raw/refs/heads/main/BubuAdventure.html) et l’ouvrir dans un navigateur moderne.
 
 ![Bubu et Dudu](docs/1280home.jpg)
 
-Bubu, un renard à l’écharpe turquoise, traverse 18 salles. Trouvez la clé dorée, activez le levier s’il existe et entrez dans la porte. Dudu, la luciole, apparaît quand le passage est libre.
+Bubu, un renard à l’écharpe turquoise, traverse 18 salles. Trouvez la clé dorée, puis activez le levier s’il existe et entrez dans la porte. Dudu, la luciole, apparaît quand le passage est libre.
 
 | Action | Commandes |
 |---|---|
@@ -22,7 +22,7 @@ Sur écran tactile, maintenez une direction à gauche et touchez le grand bouton
 
 En Aventure, chaque monde terminé allume une étoile dans Tableaux. Rejouez les salles débloquées pour améliorer leur meilleur score. En Arcade, vous disposez de trois vies pour finir la campagne. R coûte une vie. Seules les salles validées comptent. Les cinq meilleurs résultats restent sur cet appareil.
 
-Une salle rapporte 1 000 points, chaque rubis 100 et le secret 500. Ajoutez 300 pour une salle sans échec et jusqu’à 600 pour la vitesse, moins 10 par seconde. Une mort annule le butin de la tentative. Les réglages, records et déblocages utilisent localStorage (bubu1). Effacer les données du navigateur efface ces résultats. Si le stockage est bloqué, la progression dure le temps de la page.
+Une salle rapporte 1 000 points, chaque rubis 100 et le secret 500. Ajoutez 300 pour une salle sans échec et jusqu’à 600 pour la vitesse, moins 10 par seconde. Une mort annule le butin de la tentative. Les réglages, records et déblocages utilisent localStorage (bubu2). Effacer les données du navigateur efface ces résultats. Si le stockage est bloqué, la progression dure le temps de la page.
 
 ## Développement
 
@@ -36,4 +36,10 @@ Le module src/game.js définit les salles, la physique et les points. src/main.j
 
 Les cases sont numérotées par étage (0–6, 10–16 et 20–26). Une échelle est désignée par sa base. La simulation avance à 60 Hz. Un saut maintenu atteint environ 116 pixels, sous les 155 pixels séparant les étages. Il faut donc rejoindre les échelles. Les six images de tolérance au bord et les sept images de mémorisation du saut facilitent les départs.
 
-La jungle enseigne les sauts et les retours sur ses pas. Les tombeaux ajoutent leviers et pics temporisés. Un point d’exclamation annonce la sortie des pics. Dans la citadelle, rampez sous les chauves-souris ou sautez avant leur arrivée. Le test de parcours emploie les mêmes entrées que le joueur et vérifie la victoire de chaque salle depuis son état initial.
+Chaque étage comporte six passages. Des pièges cachés se déclenchent à proximité et suivent une séquence reproductible. Les objectifs modifient les passages, même au retour. En Aventure, les pièges mortels découverts restent indiqués pour la phase correspondante jusqu’à la sortie du tableau ou au retour au menu. En Arcade, il faut compter sur sa mémoire.
+
+Les sauvegardes V1 restent intactes et séparées. La [première version](https://github.com/pierre-yves-cmd/bubu-adventure/tree/v1) reste disponible.
+
+## Tests
+
+Le solveur de tests explore plusieurs durées de saut et des stratégies de franchissement depuis une copie de la simulation. Il rejoue ensuite le parcours complet depuis le départ, sans modifier la physique. Les tests vérifient également qu’attendre au départ est sûr et que foncer à travers le tableau est fatal. Les durées simulées excluent les essais manqués et les menus.

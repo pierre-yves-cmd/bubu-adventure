@@ -7,7 +7,7 @@ const $ = (q) => document.querySelector(q),
   pad = $("footer");
 let data = {};
 try {
-  data = JSON.parse(localStorage.bubu1) || {};
+  data = JSON.parse(localStorage.bubu2) || {};
 } catch {}
 const valid = (x) => Number.isSafeInteger(x) && x >= 0 && x < 1e6;
 let save = {
@@ -25,7 +25,7 @@ let save = {
 };
 function store() {
   try {
-    localStorage.bubu1 = JSON.stringify(save);
+    localStorage.bubu2 = JSON.stringify(save);
   } catch {}
 }
 let state,
@@ -66,7 +66,7 @@ function home() {
   screen(
     "home",
     "<h1>BUBU<span>ADVENTURE</span></h1>" +
-      btn("start", "▶ " + tr("Aventure", "Adventure"), "wide primary") +
+      btn("start", "▶ " + tr("Enfer V2", "Hell V2"), "wide primary") +
       btn("arc", "★ Arcade", "wide") +
       "<div>" +
       btn("levels", tr("Tableaux", "Rooms")) +
@@ -153,7 +153,7 @@ function status() {
     " " +
     ((s.n % 6) + 1) +
     "  ·  " +
-    (arc ? "♥ " + lives : "★ " + (s.n + 1) + "/18");
+    (arc ? "♥ " + lives : "★ " + (s.n + 1) + "/18 · ×" + deaths);
   hud.children[1].textContent =
     (s.has ? "✓ " : "") +
     tr("Clé", "Key") +
@@ -163,8 +163,11 @@ function status() {
     "   ◆ " +
     (total + s.loot);
 }
+let memory = new Set();
 function load(n) {
+  if (!deaths || arc) memory.clear();
   s = room(n);
+  s.seen = memory;
   play();
 }
 function start(n, ranked = false) {
@@ -179,8 +182,8 @@ function pause() {
       "pause",
       "<h2>Pause</h2><p>" +
         tr(
-          "Prends la clé. ↑ au levier et à la porte.<br>↓ sur une étoile pour révéler un secret.",
-          "Take the key. ↑ at lever and door.<br>↓ on a star reveals a secret.",
+          "Clé puis levier puis porte ↑<br>↓ pour ramper. Dose la durée du saut.<br>Les pièges changent à chaque objectif.",
+          "Key, then lever, then door ↑<br>↓ to crawl. Vary jump duration.<br>Traps change after each objective.",
         ) +
         "</p>" +
         btn("resume", tr("Reprendre", "Resume"), "primary") +
@@ -194,10 +197,11 @@ function fx(f) {
 }
 function die() {
   deaths++;
+  if (s.hit && !arc) memory.add(s.hit);
   if (arc) lives--;
   s.dead = true;
   state = "dead";
-  delay = 25;
+  delay = 36;
   reset();
   fx(96);
 }

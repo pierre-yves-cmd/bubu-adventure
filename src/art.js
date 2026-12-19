@@ -1,4 +1,4 @@
-import { X, Y, hazard } from "./game.js";
+import { X, Y, geometry } from "./game.js";
 const g = document.querySelector("canvas").getContext("2d"),
   ink = "#201839",
   gold = "#ffd454",
@@ -219,34 +219,74 @@ export function draw(s, t, home) {
   for (let c of s.gems)
     if (c === s.secret) label("✦", X(c), Y(c) - 5, 16, gold);
     else gem(X(c), Y(c) - 34 + 4 * Math.sin(t * 0.06 + c));
-  for (let c of s.traps) {
-    x = X(c);
-    y = Y(c);
-    let h = hazard(s, c);
-    if (h === "bat") {
-      x += 35 * Math.sin(s.t / 28);
-      y -= 44;
-      for (let d of [-1, 1])
+  for (let h of s.traps) {
+    if (h.kind === "." || (h.born == null && !s.seen.has(h.id))) continue;
+    let { x, y } = h;
+    let [low, high] = geometry(s, h.born == null ? { ...h, born: s.t } : h);
+    let red = s.hit === h.id ? "#ffed50" : "#ff3159";
+    if (h.kind === "R") {
+      rect(x - 25, y - 5, 50, 10, ink, 4);
+      rect(x - 24, y - 3, 48, 6, low ? red : mint, 3);
+      continue;
+    }
+    if (["L", "D"].includes(h.kind)) {
+      for (let a of [y - 145, y - 7])
+        rect(x - 16, a, 32, 8, low ? red : mint, 3);
+      if (low) {
+        rect(x - 13, y - 140, 26, 136, "#ff164f66");
+        rect(x - 4, y - 140, 8, 136, red);
+        rect(x - 1, y - 140, 2, 136, white);
+      }
+      continue;
+    }
+    if (high < 155) {
+      rect(x - 12, y - 151, 24, 151 - high, ink, 3);
+      for (let a of [-8, 0, 8])
         poly(
-          ink,
-          x,
-          y,
-          x + d * 30,
-          y + 14 * Math.sin(t * 0.3),
-          x + d * 16,
-          y + 7,
+          red,
+          x + a - 5,
+          y - high - 14,
+          x + a,
+          y - high,
+          x + a + 5,
+          y - high - 14,
         );
-      dot(x, y, 15, 11, ink);
-      for (let d of [-1, 1]) dot(x + 5 * d, y, 3, 4, "#ff6673");
-    } else {
-      if (h === "warn") label("!", x, y - 20, 25, "#ff624f");
-      for (let i = -1; i <= 1; i++) {
-        let a = x + i * 15,
-          b = y - (h === "spike" ? 28 : 5);
-        poly("#ff4466", a - 8, y, a, b, a + 8, y);
-        poly(white, a - 6, y, a, b, a, y);
+    }
+    if (low) {
+      rect(x - 12, y - low + 14, 24, low - 14, "#7f194b", 3);
+      for (let a of [-9, 0, 9]) {
+        poly(
+          red,
+          x + a - 6,
+          y - low + 18,
+          x + a,
+          y - low,
+          x + a + 6,
+          y - low + 18,
+        );
+        poly(
+          white,
+          x + a - 3,
+          y - low + 9,
+          x + a,
+          y - low,
+          x + a + 2,
+          y - low + 9,
+        );
       }
     }
+  }
+  if (s.alarm > 0) {
+    rect(305, 64, 350, 44, ink, 18);
+    label(
+      document.documentElement.lang === "fr"
+        ? "La porte s’est enfuie !"
+        : "The door escaped!",
+      480,
+      94,
+      23,
+      gold,
+    );
   }
   if (open) dudu(X(s.exit), Y(s.exit) - 85, t, 1);
   if (s.n === 0 && s.t < 480 && !navigator.maxTouchPoints)
