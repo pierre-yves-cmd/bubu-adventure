@@ -36,7 +36,7 @@ let state,
   deaths,
   delay,
   frame = 0,
-  keys = {},
+  keys = new Set(),
   touch = new Map(),
   jump = false;
 const tr = (a, b) => (save.en ? b : a),
@@ -49,12 +49,13 @@ const tr = (a, b) => (save.en ? b : a),
 const btn = (a, t, c = "") =>
   '<button class="' + c + '" data-a="' + a + '">' + t + "</button>";
 function reset() {
-  keys = {};
+  keys.clear();
   touch.clear();
   jump = false;
 }
 function screen(name, html) {
-  reset();
+  // Respawning preserves held inputs. Menus and focus loss clear them.
+  if (state !== "dead" || name !== "play") reset();
   state = name;
   panel.className = name;
   panel.innerHTML = html;
@@ -202,7 +203,7 @@ function die() {
   s.dead = true;
   state = "dead";
   delay = 36;
-  reset();
+  jump = false;
   fx(96);
 }
 function finish(lost = false) {
@@ -308,29 +309,28 @@ const map = {
   Space: "hold",
 };
 onkeydown = (e) => {
+  const action = map[e.code];
+  if (action && (state === "play" || state === "dead")) {
+    e.preventDefault();
+    if (e.repeat || keys.has(e.code)) return;
+    keys.add(e.code);
+    if (action === "hold" && state === "play") jump = true;
+    return;
+  }
   if (e.repeat) return;
   if (e.code === "Escape") return pause();
   if (e.code === "KeyR" && state === "play") return die();
-  if (state !== "play") {
-    if (e.code === "Space" && document.activeElement.tagName !== "BUTTON")
-      panel.querySelector(".primary")?.click();
-    return;
-  }
-  let k = map[e.code];
-  if (k) {
-    e.preventDefault();
-    keys[k] = true;
-    if (k === "hold") jump = true;
-  }
+  if (e.code === "Space" && document.activeElement.tagName !== "BUTTON")
+    panel.querySelector(".primary")?.click();
 };
-onkeyup = (e) => (keys[map[e.code]] = false);
+onkeyup = (e) => keys.delete(e.code);
 pad.onpointerdown = (e) => {
   let k = e.target.dataset.k;
-  if (!k || state !== "play") return;
+  if (!k || (state !== "play" && state !== "dead")) return;
   unlock();
   e.target.setPointerCapture(e.pointerId);
   touch.set(e.pointerId, k);
-  if (k === "hold") jump = true;
+  if (k === "hold" && state === "play") jump = true;
 };
 pad.onpointerup =
   pad.onpointercancel =
@@ -357,7 +357,8 @@ function update() {
     return;
   }
   if (state !== "play") return;
-  let k = { ...keys, jump };
+  let k = { jump };
+  for (const code of keys) k[map[code]] = true;
   jump = false;
   for (let key of touch.values()) k[key] = true;
   let old = s.loot,

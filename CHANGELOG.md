@@ -1,5 +1,9 @@
 # Versions
 
+## 2.1.1 — Commandes
+
+Les directions maintenues restent actives après un échec ou une relance avec R. Le saut exige toujours un nouvel appui.
+
 ## 2.1.0 — Bubu et Dudu
 
 Bubu le panda blanc devient le personnage jouable. Dudu rejoint l’accueil et les sorties. La progression V2 est conservée.
