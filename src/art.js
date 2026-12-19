@@ -39,53 +39,91 @@ function gem(x, y, z = 1) {
   poly("#fff", -6, -4, 0, -11, 4, -4, 0, 3);
   g.restore();
 }
-function fox(x, y, z, t, s = {}) {
+const head = new Path2D(
+  "M-19 -28 C-19 -42 -11 -50 0 -50 C12 -50 19 -41 19 -28 Q19 -19 11 -18 Q0 -16 -11 -18 Q-19 -19 -19 -28Z",
+);
+const body = new Path2D(
+  "M-10 -21 Q-14 -14 -12 -4 Q-12 0 -8 0 Q-5 0 -5 -2 Q0 -1 5 -2 Q5 0 8 0 Q12 0 12 -4 Q14 -14 10 -21Z",
+);
+const smile = new Path2D(
+  "M-2.2 -29 C-2.2 -27.3 -.5 -27.3 0 -28.5 C.5 -27.3 2.2 -27.3 2.2 -29",
+);
+function bear(x, y, z, t, s = {}, brown = false) {
+  const cocoa = "#432522",
+    fur = brown ? "#dca388" : "#fffafa",
+    cheek = brown ? "#ffbf81" : "#ffb5b4";
+  const climbing = s.climb != null,
+    air = !!s.w || s.bounce > 0,
+    step = climbing || s.v ? Math.sin(t * 0.34) : 0;
   g.save();
   g.translate(x, y);
-  g.scale(z * (s.dir || 1), z);
-  let stride = s.climb != null || s.v ? Math.sin(t * 0.38) * 4 : 0;
-  if (s.duck) g.scale(1, 0.48);
-  if (s.dead) g.rotate(t * 0.25);
-  let orange = "#ff8835";
-  g.rotate(Math.sin(t * 0.06) * 0.025);
+  g.scale(z * (s.dir || 1), z * (s.duck ? 0.48 : 1));
+  g.strokeStyle = cocoa;
+  g.lineWidth = z < 2 ? 1.55 : 0.91;
+  g.lineCap = "round";
+  function shape(path) {
+    g.fillStyle = fur;
+    g.fill(path);
+    g.stroke(path);
+  }
+  function paw(x, y, angle) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.beginPath();
+    g.ellipse(0, 0, 3, 5.3, 0, 0, Math.PI * 2);
+    g.fillStyle = fur;
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+  if (s.dead) {
+    g.translate(0, -24);
+    g.rotate(0.38);
+    g.translate(0, 24);
+  }
+  g.translate(0, -Math.abs(step) * 2);
+  if (step || air)
+    for (let d of [-1, 1]) paw(d * (8 + step * 3), -2 + step * d * 2, -d * 0.5);
+  shape(body);
+  if (!brown) for (let d of [-1, 1]) dot(d * 1.7, -16, 2, 2.4, cocoa);
   g.save();
-  g.translate(-10, -10);
-  g.rotate(0.3 + Math.sin(t * 0.09) * 0.15);
-  dot(-10, 0, 14, 7, ink);
-  dot(-10, 0, 13, 6, orange);
-  dot(-19, 0, 4, 5, white);
+  g.translate(0, Math.sin(t * 0.063) * 0.6);
+  g.rotate(step * 0.065 + (brown ? -0.06 : 0));
+  for (let d of [-1, 1]) {
+    dot(d * 14.2, -46.5, 4.35, 4.35, cocoa);
+    if (brown) {
+      dot(d * 14.2, -46.5, 3.55, 3.55, fur);
+      dot(d * 14.2, -46.5, 2.6, 2.6, cocoa);
+    }
+  }
+  shape(head);
+  g.translate(s.v ? 2 : 0, climbing ? -2 : 0);
+  for (let d of [-1, 1]) {
+    dot(d * 12.1, -25.1, 3.65, 3.7, cheek);
+    if (s.dead || s.bounce || t % 193 < 6) {
+      g.beginPath();
+      g.arc(d * 7.7, -28, 1.9, Math.PI, 2 * Math.PI);
+      g.stroke();
+    } else dot(d * 7.7, -29.3, 1.8, 1.9, cocoa);
+  }
+  if (s.dead || s.w > 3) dot(0, -27, 1.85, 2.3, cocoa);
+  else {
+    if (!brown && !s.duck) {
+      dot(0, -26.6, 1.95, 2.95, cocoa);
+      dot(0, -26.5, 1.17, 2.1, "#ff8985");
+    }
+    g.lineWidth = z < 2 ? 1.12 : 0.7;
+    g.stroke(smile);
+  }
   g.restore();
   for (let d of [-1, 1]) {
-    dot(d * (7 + stride), -4, 5, 4, ink);
-    dot(d * 7, -5, 4, 3, "#b34a2b");
-  }
-  dot(0, -12, 12, 10, ink);
-  dot(0, -12, 10, 9, orange);
-  dot(1, -11, 6, 6, white);
-  poly("#00adab", -8, -20, -30, -24 + stride, -25, -19, -31, -16, -7, -15);
-  rect(-13, -21, 26, 6, "#15e1c2", 3);
-  g.translate(0, Math.sin(t * 0.07) * 1.1);
-  for (let d of [-1, 1]) {
-    poly(ink, d * 20, -31, d * 18, -55, d * 3, -42);
-    poly(orange, d * 18, -32, d * 17, -51, d * 5, -40);
-    poly("#a93b38", d * 16, -36, d * 15, -46, d * 9, -40);
-  }
-  dot(0, -32, 21, 15, ink);
-  dot(0, -32, 19.5, 14, orange);
-  for (let d of [-1, 1]) {
-    dot(d * 8, -27, 11, 8, white);
-    dot(d * 8 + 1, -32, 2.4, t % 183 < 6 ? 0.5 : 3.6, ink);
-    if (t % 183 >= 6) dot(d * 8 + 1.6, -33, 0.8, 1, "white");
-    dot(d * 13, -27, 3, 1.5, "#ff9877");
-  }
-  dot(1, -28, 2.3, 1.6, ink);
-  if (s.dead || s.w > 4) dot(1, -24, 2, 2, ink);
-  else {
-    g.strokeStyle = ink;
-    g.lineWidth = 1;
-    g.beginPath();
-    g.arc(1, -26, 2, 0, Math.PI);
-    g.stroke();
+    const raised = air || (s.wave && d === 1);
+    paw(
+      d * (raised ? 14 : 12),
+      raised ? -18 : -14 + step * d * (climbing ? 6 : 3),
+      d * (raised ? 0.7 + 0.32 * Math.sin(t * 0.14) : -0.58),
+    );
   }
   g.restore();
 }
@@ -148,20 +186,6 @@ function ledge(a, b, y, w) {
   rect(a, y, b - a, 9, palettes[w][5], 4);
   rect(a + 2, y, b - a - 4, 3, white, 2);
 }
-function dudu(x, y, t, z) {
-  g.save();
-  g.translate(x, y + 5 * Math.sin(t * 0.09));
-  g.scale(z, z);
-  for (let d of [-1, 1]) {
-    dot(d * 12, -5, 6, 6 + 4 * Math.sin(t * 0.31), mint);
-    dot(d * 5, -10, 2, 3, gold);
-  }
-  dot(0, 0, 12, 11, ink);
-  dot(0, 0, 10, 9, gold);
-  for (let d of [-1, 1]) dot(d * 4, -1, 1.6, 2.4, ink);
-  dot(0, 3, 2, 1.4, "#ed6424");
-  g.restore();
-}
 export function draw(s, t, home) {
   let w = home ? 0 : Math.floor(s.n / 6);
   sky(w, t, home);
@@ -169,10 +193,16 @@ export function draw(s, t, home) {
     for (let i = 0; i < 12; i++)
       dot(i * 40, 508 + 25 * Math.sin(i), 61, 75, "#10233c");
     ledge(40, 440, 428, 0);
-    fox(244, 430, 5.3, t);
-    dudu(372, 175, t, 2.7);
-    gem(84, 230 + 10 * Math.sin(t * 0.05), 2);
-    gem(386, 316 + 8 * Math.cos(t * 0.06), 1.6);
+    dot(239, 427, 185, 10, "#211a3c77");
+    bear(335, 427, 4.5, t + 52, { wave: true }, true);
+    bear(148, 427, 5.05, t, { wave: true });
+    gem(60, 125 + 7 * Math.sin(t * 0.05), 1.25);
+    gem(396, 146 + 8 * Math.cos(t * 0.06), 1.5);
+    g.save();
+    g.translate(247, 141 + 6 * Math.sin(t * 0.07));
+    g.fillStyle = "#ff678a";
+    g.fill(new Path2D("M0 19 C-39 -6 -12 -27 0 -10 C12 -27 39 -6 0 19"));
+    g.restore();
     return;
   }
   for (let c of s.ladders) {
@@ -188,7 +218,7 @@ export function draw(s, t, home) {
   rect(x - 34, y - 82, 68, 82, ink, [34, 34, 0, 0]);
   rect(x - 28, y - 76, 56, 76, open ? mint : "#955062", [28, 28, 0, 0]);
   rect(x - 22, y - 70, 44, 70, open ? "#158384" : ink, [22, 22, 0, 0]);
-  label(open ? "↑" : "×", x, y - 24, 30);
+  label(open ? "↑" : "×", x, y - (open ? 49 : 24), 30);
   if (!s.has) {
     x = X(s.key);
     y = Y(s.key) - 37 + 4 * Math.sin(t * 0.07);
@@ -288,7 +318,7 @@ export function draw(s, t, home) {
       gold,
     );
   }
-  if (open) dudu(X(s.exit), Y(s.exit) - 85, t, 1);
+  if (open) bear(X(s.exit), Y(s.exit) - 4, 0.84, t, { wave: true }, true);
   if (s.n === 0 && s.t < 480 && !navigator.maxTouchPoints)
     label(
       "← →   •   " +
@@ -298,5 +328,5 @@ export function draw(s, t, home) {
       405,
       20,
     );
-  fox(s.x, s.y - (s.bounce || 0), 1, t, s);
+  bear(s.x, s.y - (s.bounce || 0), 1, t, s);
 }

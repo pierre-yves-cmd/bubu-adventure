@@ -1,5 +1,9 @@
 # Versions
 
+## 2.1.0 — Bubu et Dudu
+
+Bubu le panda blanc devient le personnage jouable. Dudu rejoint l’accueil et les sorties. La progression V2 est conservée.
+
 ## 2.0.0 — Enfer
 
 - 18 parcours retravaillés avec huit types de pièges cachés, des retours piégés et une nouvelle épreuve finale dans la Citadelle.

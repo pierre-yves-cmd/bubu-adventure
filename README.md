@@ -4,7 +4,7 @@
 
 ![Bubu et Dudu](docs/1280home.jpg)
 
-Bubu, un renard à l’écharpe turquoise, traverse 18 salles. Trouvez la clé dorée, puis activez le levier s’il existe et entrez dans la porte. Dudu, la luciole, apparaît quand le passage est libre.
+Bubu, le petit panda blanc aux joues roses, traverse 18 salles. Trouvez la clé dorée, puis activez le levier s’il existe et entrez dans la porte. Dudu, l’ourson brun, apparaît quand le passage est libre.
 
 | Action | Commandes |
 |---|---|
@@ -30,7 +30,7 @@ Une salle rapporte 1 000 points, chaque rubis 100 et le secret 500. Ajoutez 300 
 - Avec Node.js 20 ou plus récent, lancer `npm test` pour parcourir les 18 salles et `node bundle.mjs` pour régénérer le fichier autonome. Aucune dépendance à installer.
 - Pour GitHub Pages, choisir la branche main et le dossier racine dans Settings → Pages. Adresse prévue https://pierre-yves-cmd.github.io/bubu-adventure/
 
-Le module src/game.js définit les salles, la physique et les points. src/main.js pilote les entrées, les écrans, les langues et le stockage. src/art.js dessine sur Canvas 2D et src/sound.js synthétise la musique et les effets avec Web Audio. Illustrations et sons originaux, polices système, aucune ressource tierce embarquée.
+Le module src/game.js définit les salles, la physique et les points. src/main.js pilote les entrées, les écrans, les langues et le stockage. src/art.js dessine sur Canvas 2D et src/sound.js synthétise la musique et les effets avec Web Audio. Personnages redessinés en Canvas à partir de la référence fournie par la créatrice du jeu. Sons synthétisés et polices système.
 
 ## Conception
 
